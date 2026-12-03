@@ -5,7 +5,7 @@ import type { components } from '@/types/schema'
 
 type UserResponseDto = components['schemas']['UserResponseDto']
 
-async function fetchMe(): Promise<UserResponseDto> {
+export async function fetchMe(): Promise<UserResponseDto> {
   const { data } = await apiClient.get<{ data: UserResponseDto }>('/users/me')
   return data.data
 }

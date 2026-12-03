@@ -17,6 +17,7 @@ import PretendardExtraBold from '@/assets/fonts/Pretendard-ExtraBold.otf'
 import PretendardMedium from '@/assets/fonts/Pretendard-Medium.otf'
 import PretendardRegular from '@/assets/fonts/Pretendard-Regular.otf'
 import PretendardSemiBold from '@/assets/fonts/Pretendard-SemiBold.otf'
+import { TermsGate } from '@/components/legal/TermsGate'
 import type { RootStackParamList } from '@/navigation/RootNavigator'
 import { RootNavigator } from '@/navigation/RootNavigator'
 import { devLinking } from '@/navigation/devLinking'
@@ -102,6 +103,7 @@ export default function App() {
       <SafeAreaProvider>
         <NavigationContainer ref={navRef} linking={devLinking} onReady={handleNavReady}>
           <RootNavigator />
+          <TermsGate />
         </NavigationContainer>
         <StatusBar style="dark" />
       </SafeAreaProvider>

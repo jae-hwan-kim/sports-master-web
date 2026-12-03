@@ -7,8 +7,11 @@ import { ScrollView, View } from 'react-native'
 import { Text } from '@/components/AppText'
 import { RoleCard } from '@/components/RoleCard'
 import { ScreenHeader } from '@/components/ScreenHeader'
+import { TermsConsent } from '@/components/legal/TermsConsent'
 import { useScreenInsets } from '@/hooks/useScreenInsets'
+import { useAgreeTerms } from '@/hooks/useTermsAgreement'
 import { RootStackParamList } from '@/navigation/RootNavigator'
+import { useAuthStore } from '@/store/authStore'
 
 type Role = 'master' | 'customer'
 
@@ -23,28 +26,35 @@ export function SignUpRoleSelectScreen() {
   const insets = useScreenInsets()
   const [selectedRole, setSelectedRole] = useState<Role | null>(null)
 
-  const goToMasterVerification = () => {
-    navigation.navigate('MasterVerification')
-  }
+  const [agreed, setAgreed] = useState(false)
+  const [notice, setNotice] = useState('')
+  // 소셜 가입은 계정이 이미 있으므로 동의를 바로 기록, 이메일 가입은 register 요청에 함께 보냄
+  const isSignedIn = useAuthStore((s) => !!s.accessToken)
+  const { mutate: agreeTerms, isPending } = useAgreeTerms()
 
-  const confirmCustomer = () => {
-    navigation.navigate('CustomerWelcome')
-  }
-
-  const handlePressMaster = () => {
-    if (selectedRole === 'master') {
-      goToMasterVerification()
+  const proceed = (screen: 'MasterVerification' | 'CustomerWelcome') => {
+    if (!isSignedIn) {
+      navigation.navigate(screen)
       return
     }
-    setSelectedRole('master')
+    agreeTerms(undefined, {
+      onSuccess: () => navigation.navigate(screen),
+      onError: () => setNotice('동의를 저장하지 못했습니다. 다시 시도해주세요'),
+    })
   }
 
-  const handlePressCustomer = () => {
-    if (selectedRole === 'customer') {
-      confirmCustomer()
+  // 1차 탭은 선택, 같은 카드를 다시 탭하면 약관 동의 확인 후 진행
+  const handlePress = (role: Role) => {
+    if (isPending) return
+    if (selectedRole !== role) {
+      setSelectedRole(role)
       return
     }
-    setSelectedRole('customer')
+    if (!agreed) {
+      setNotice('이용약관에 동의해야 계속할 수 있습니다')
+      return
+    }
+    proceed(role === 'master' ? 'MasterVerification' : 'CustomerWelcome')
   }
 
   return (
@@ -68,15 +78,28 @@ export function SignUpRoleSelectScreen() {
             title="명인입니다"
             description="물리치료사, 건강운동관리사 자격증으로 명인이 될 준비가 되어있습니다"
             selected={selectedRole === 'master'}
-            onPress={handlePressMaster}
+            onPress={() => handlePress('master')}
           />
           <RoleCard
             variant="customer"
             title="고객입니다"
             description="명인과 함께 건강한 운동과 몸을 만들고 싶습니다"
             selected={selectedRole === 'customer'}
-            onPress={handlePressCustomer}
+            onPress={() => handlePress('customer')}
           />
+        </View>
+
+        <View className="mt-8">
+          <TermsConsent
+            checked={agreed}
+            onToggle={() => {
+              setAgreed((prev) => !prev)
+              setNotice('')
+            }}
+          />
+          {!!notice && (
+            <Text className="mt-1 text-[12px] font-medium text-[#ea4335]">{notice}</Text>
+          )}
         </View>
       </ScrollView>
     </View>
