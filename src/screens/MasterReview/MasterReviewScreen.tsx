@@ -8,6 +8,7 @@ import { ArrowBackIcon, LinkIcon } from '@/assets/icons'
 import InfoSvg from '@/assets/icons/info.svg'
 import LogoSvg from '@/assets/icons/logo.svg'
 import { Text } from '@/components/AppText'
+import { type ModerationAction, ModerationSheet } from '@/components/moderation/ModerationSheet'
 import { DeleteRequestDialog } from '@/components/review/DeleteRequestDialog'
 import { RatingsSummary } from '@/components/review/RatingsSummary'
 import { ReviewFilterTabs, ReviewSort } from '@/components/review/ReviewFilterTabs'
@@ -50,6 +51,27 @@ export function MasterReviewScreen() {
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
   const [deleteDialogVisible, setDeleteDialogVisible] = useState(false)
   const [infoModalVisible, setInfoModalVisible] = useState(false)
+  const [moderation, setModeration] = useState<ModerationAction[] | null>(null)
+
+  // 고객이 보는 목록은 신고만, 명인 본인 목록에서는 작성 회원 차단도 가능
+  const openModeration = useCallback(
+    (reviewId: number) => {
+      const actions: ModerationAction[] = [
+        { kind: 'report', label: '리뷰 신고', targetType: 'review', targetId: reviewId },
+        { kind: 'report', label: '작성자 신고', targetType: 'review_author', targetId: reviewId },
+      ]
+      if (!readOnly) {
+        actions.push({
+          kind: 'block',
+          label: '작성자 차단',
+          targetType: 'review_author',
+          targetId: reviewId,
+        })
+      }
+      setModeration(actions)
+    },
+    [readOnly]
+  )
 
   const sortParam = activeSort === 'best' ? 'best' : 'latest'
 
@@ -145,10 +167,11 @@ export function MasterReviewScreen() {
           isDeleteMode={isDeleteMode}
           selected={selectedIds.has(item.id)}
           onSelectChange={(sel) => handleSelectChange(item.id, sel)}
+          onPressMore={item.isMine ? undefined : () => openModeration(item.id)}
         />
       </View>
     ),
-    [isDeleteMode, selectedIds, handleSelectChange]
+    [isDeleteMode, selectedIds, handleSelectChange, openModeration]
   )
 
   // FlatList ListHeaderComponent — 별점 요약 + 필터 탭
@@ -237,43 +260,43 @@ export function MasterReviewScreen() {
       {/* 링크 요청 안내는 명인 본인에게만 */}
       {!readOnly && (
         <>
-      <Text
-        style={{
-          fontFamily: 'Pretendard-Medium',
-          fontSize: 12,
-          color: '#74768E',
-          textAlign: 'center',
-        }}
-      >
-        Tip. 아래 링크를 통해 고객에게 리뷰를 받을 수 있습니다.
-      </Text>
-      {/* 링크 버튼 */}
-      <Pressable
-        hitSlop={8}
-        onPress={handleReviewLinkPress}
-        disabled={isRequestingLink}
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          height: 54,
-          paddingHorizontal: 4,
-          borderRadius: 8,
-          backgroundColor: 'rgba(7,9,28,0.6)',
-          marginTop: 8,
-        }}
-      >
-        <LinkIcon size={44} color="#F2F2F2" />
-        <Text
-          style={{
-            fontFamily: 'Pretendard-Medium',
-            fontSize: 12,
-            color: '#F2F2F2',
-            paddingRight: 12,
-          }}
-        >
-          링크로 리뷰 요청하기
-        </Text>
-      </Pressable>
+          <Text
+            style={{
+              fontFamily: 'Pretendard-Medium',
+              fontSize: 12,
+              color: '#74768E',
+              textAlign: 'center',
+            }}
+          >
+            Tip. 아래 링크를 통해 고객에게 리뷰를 받을 수 있습니다.
+          </Text>
+          {/* 링크 버튼 */}
+          <Pressable
+            hitSlop={8}
+            onPress={handleReviewLinkPress}
+            disabled={isRequestingLink}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              height: 54,
+              paddingHorizontal: 4,
+              borderRadius: 8,
+              backgroundColor: 'rgba(7,9,28,0.6)',
+              marginTop: 8,
+            }}
+          >
+            <LinkIcon size={44} color="#F2F2F2" />
+            <Text
+              style={{
+                fontFamily: 'Pretendard-Medium',
+                fontSize: 12,
+                color: '#F2F2F2',
+                paddingRight: 12,
+              }}
+            >
+              링크로 리뷰 요청하기
+            </Text>
+          </Pressable>
         </>
       )}
     </View>
@@ -383,6 +406,8 @@ export function MasterReviewScreen() {
         onConfirm={handleDeleteConfirm}
         onCancel={() => setDeleteDialogVisible(false)}
       />
+
+      <ModerationSheet actions={moderation} onClose={() => setModeration(null)} />
 
       {/* 리뷰 안내 모달 (i 버튼) */}
       <ReviewInfoModal visible={infoModalVisible} onClose={() => setInfoModalVisible(false)} />

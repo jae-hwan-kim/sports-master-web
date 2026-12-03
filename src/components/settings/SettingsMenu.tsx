@@ -2,16 +2,17 @@ import { useNavigation } from '@react-navigation/native'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
 
 import { useState } from 'react'
-import { FlatList, Pressable, View } from 'react-native'
+import { FlatList, Linking, Pressable, View } from 'react-native'
 
 import { ArrowNextIcon } from '@/assets/icons'
+import LogoSvg from '@/assets/icons/logo.svg'
 import { type AccountExitAction, AccountExitDialogs } from '@/components/AccountExitDialogs'
 import { Text } from '@/components/AppText'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ScreenHeader } from '@/components/ScreenHeader'
+import { SUPPORT_EMAIL } from '@/components/legal/legalDocuments'
 import { useScreenInsets } from '@/hooks/useScreenInsets'
 import { RootStackParamList } from '@/navigation/RootNavigator'
-
-import LogoSvg from '@/assets/icons/logo.svg'
 
 // Figma 276×278의 80% — 큰 기기 기준 최대 크기
 const LOGO_WIDTH = 220
@@ -33,6 +34,7 @@ export function SettingsMenu({ items }: Props) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const insets = useScreenInsets()
   const [exitAction, setExitAction] = useState<AccountExitAction>(null)
+  const [contactVisible, setContactVisible] = useState(false)
   const [logoAreaHeight, setLogoAreaHeight] = useState(0)
   // 계정탈퇴와 최소 16 간격 확보, 공간이 너무 작으면 숨김
   const logoFitHeight = logoAreaHeight - insets.bottom - 36 - 16
@@ -41,6 +43,8 @@ export function SettingsMenu({ items }: Props) {
 
   const SETTINGS_ITEMS: SettingMenuItem[] = [
     ...items,
+    { id: 'blocks', label: '차단 목록', onPress: () => navigation.navigate('BlockedUsers') },
+    { id: 'contact', label: '문의하기', onPress: () => setContactVisible(true) },
     { id: 'logout', label: '로그아웃', onPress: () => setExitAction('logout') },
     { id: 'withdraw', label: '계정탈퇴', onPress: () => setExitAction('withdraw') },
   ]
@@ -55,8 +59,7 @@ export function SettingsMenu({ items }: Props) {
 
       <FlatList
         data={SETTINGS_ITEMS}
-        scrollEnabled={false}
-        className="grow-0"
+        className="shrink grow-0"
         keyExtractor={(item) => item.id}
         ItemSeparatorComponent={() => <View style={{ height: 4 }} />}
         renderItem={({ item }) => (
@@ -94,6 +97,19 @@ export function SettingsMenu({ items }: Props) {
       </View>
 
       <AccountExitDialogs action={exitAction} onClose={() => setExitAction(null)} />
+
+      <ConfirmDialog
+        visible={contactVisible}
+        title="문의하기"
+        description={`신고·이용 문의는 아래 메일로 보내주세요\n${SUPPORT_EMAIL}`}
+        confirmLabel="메일 보내기"
+        cancelLabel="닫기"
+        onConfirm={() => {
+          setContactVisible(false)
+          Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => {})
+        }}
+        onCancel={() => setContactVisible(false)}
+      />
     </View>
   )
 }

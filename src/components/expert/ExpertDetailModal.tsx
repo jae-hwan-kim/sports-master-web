@@ -1,10 +1,13 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, View } from 'react-native'
 
 import CloseSvg from '@/assets/icons/close.svg'
 import { Text } from '@/components/AppText'
 import { ExpertProfileDetailBody } from '@/components/expert/ExpertProfileDetailBody'
+import { type ModerationAction, ModerationSheet } from '@/components/moderation/ModerationSheet'
+import { MoreButton } from '@/components/moderation/MoreButton'
 import { useExpertProfile } from '@/hooks/useExpertProfile'
+import { useMe } from '@/hooks/useMe'
 import { useScreenInsets } from '@/hooks/useScreenInsets'
 
 type Props = {
@@ -22,6 +25,16 @@ export function ExpertDetailModal({ expertProfileId, onClose, onPressReview }: P
   const lastIdRef = useRef(0)
   if (expertProfileId !== null) lastIdRef.current = expertProfileId
   const { data: profile, isLoading } = useExpertProfile(lastIdRef.current)
+  const myUserId = useMe().data?.id
+  const [moderation, setModeration] = useState<ModerationAction[] | null>(null)
+
+  const openModeration = () => {
+    const targetId = lastIdRef.current
+    setModeration([
+      { kind: 'report', label: '명인 신고', targetType: 'expert_profile', targetId },
+      { kind: 'block', label: '명인 차단', targetType: 'expert_profile', targetId },
+    ])
+  }
 
   return (
     <Modal
@@ -57,6 +70,9 @@ export function ExpertDetailModal({ expertProfileId, onClose, onPressReview }: P
             >
               {profile?.name ?? ''}
             </Text>
+            {profile && profile.userId !== myUserId && (
+              <MoreButton label="신고·차단" onPress={openModeration} />
+            )}
             <Pressable
               hitSlop={8}
               onPress={onClose}
@@ -85,6 +101,12 @@ export function ExpertDetailModal({ expertProfileId, onClose, onPressReview }: P
           )}
         </View>
       </View>
+      <ModerationSheet
+        inline
+        actions={moderation}
+        onClose={() => setModeration(null)}
+        onCompleted={onClose}
+      />
     </Modal>
   )
 }

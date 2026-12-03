@@ -10,6 +10,7 @@ export type ReviewItem = {
   createdAt: string
   customerNickname: string | null
   customerProfileImageUrl: string | null
+  isMine?: boolean
 }
 
 type ReviewsPage = {
