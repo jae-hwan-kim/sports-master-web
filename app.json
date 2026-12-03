@@ -23,7 +23,10 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "sports.master"
+      "package": "sports.master",
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -38,7 +41,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "자격증 이미지를 첨부하려면 사진 접근 권한이 필요합니다."
+          "photosPermission": "프로필 사진과 자격증 이미지를 첨부하려면 사진 접근 권한이 필요합니다.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ],
       [
