@@ -1,9 +1,12 @@
+import * as Sentry from '@sentry/react-native'
+
 import { useState } from 'react'
-import { ActivityIndicator, Modal, Pressable, View } from 'react-native'
+import { ActivityIndicator, Modal, Platform, Pressable, View } from 'react-native'
 
 import { Text } from '@/components/AppText'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { TextField } from '@/components/TextField'
+import { useAppleAuth } from '@/hooks/useAppleAuth'
 import { useLogout } from '@/hooks/useLogout'
 import { useWithdraw } from '@/hooks/useWithdraw'
 import { useAuthStore } from '@/store/authStore'
@@ -26,6 +29,23 @@ export function AccountExitDialogs({
   const [withdrawPassword, setWithdrawPassword] = useState('')
   const logoutVisible = action === 'logout'
   const withdrawVisible = action === 'withdraw'
+  const { promptApple } = useAppleAuth()
+
+  const withdrawSocial = async () => {
+    if (socialProvider !== 'apple' || Platform.OS !== 'ios') {
+      withdraw({})
+      return
+    }
+    // Apple 연결 해제에 필요한 authorizationCode를 받기 위해 한 번 더 인증 — 사용자가 취소하면 탈퇴도 중단
+    try {
+      const credential = await promptApple()
+      if (credential) withdraw({ appleAuthorizationCode: credential.authorizationCode })
+    } catch (error) {
+      // 인증 창을 띄우지 못해도 탈퇴는 진행
+      Sentry.captureException(error, { tags: { flow: 'withdraw-apple' } })
+      withdraw({})
+    }
+  }
 
   return (
     <>
@@ -51,7 +71,7 @@ export function AccountExitDialogs({
         onConfirm={() => {
           onClose()
           if (socialProvider !== null && socialProvider !== 'local') {
-            withdraw({})
+            withdrawSocial()
           } else {
             setWithdrawPasswordVisible(true)
           }

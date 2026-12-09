@@ -30,6 +30,7 @@ export const devLinking: LinkingOptions<RootStackParamList> | undefined = __DEV_
           SurveyKeywordSelect: 'dev/SurveyKeywordSelect',
           RecommendedMasters: 'dev/RecommendedMasters',
           FavoriteExperts: 'dev/FavoriteExperts',
+          BlockedUsers: 'dev/BlockedUsers',
           ReviewWrite: 'dev/ReviewWrite',
           MyReviews: 'dev/MyReviews',
           MasterHome: {

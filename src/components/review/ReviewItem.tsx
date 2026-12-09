@@ -5,6 +5,7 @@ import { Image } from 'expo-image'
 
 import { Text } from '@/components/AppText'
 import { StarRating } from '@/components/StarRating'
+import { MoreButton } from '@/components/moderation/MoreButton'
 
 export type ReviewData = {
   id: number
@@ -21,6 +22,8 @@ type Props = {
   isDeleteMode: boolean
   selected: boolean
   onSelectChange: (selected: boolean) => void
+  // 있으면 신고·차단 더보기 버튼 표시 (본인 리뷰에는 넘기지 않음)
+  onPressMore?: () => void
 }
 
 function StarIcon({ filled }: { filled: boolean }) {
@@ -33,7 +36,7 @@ function StarIcon({ filled }: { filled: boolean }) {
 
 const COLLAPSED_LINES = 3
 
-export function ReviewItem({ review, isDeleteMode, selected, onSelectChange }: Props) {
+export function ReviewItem({ review, isDeleteMode, selected, onSelectChange, onPressMore }: Props) {
   const [expanded, setExpanded] = useState(false)
   const { nickname, avatarUri, rating, date, content, photoUris } = review
 
@@ -70,6 +73,10 @@ export function ReviewItem({ review, isDeleteMode, selected, onSelectChange }: P
             </Text>
           </View>
         </View>
+
+        {!isDeleteMode && onPressMore && (
+          <MoreButton label="리뷰 신고·차단" onPress={onPressMore} />
+        )}
 
         {/* Checkbox in delete mode */}
         {isDeleteMode && (

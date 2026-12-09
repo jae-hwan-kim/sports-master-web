@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Modal, Pressable, ScrollView, View } from 'react-native'
 
 import { Image } from 'expo-image'
@@ -5,6 +6,8 @@ import { Image } from 'expo-image'
 import type { DiagnosisIncomingItem } from '@/api/diagnosis'
 import CloseSvg from '@/assets/icons/close.svg'
 import { Text } from '@/components/AppText'
+import { type ModerationAction, ModerationSheet } from '@/components/moderation/ModerationSheet'
+import { MoreButton } from '@/components/moderation/MoreButton'
 import { formatDateTime } from '@/utils/date'
 
 type Props = {
@@ -43,6 +46,14 @@ function DarkChip({ label }: { label: string }) {
 }
 
 export function DiagnosisRequestModal({ item, onClose }: Props) {
+  const [moderation, setModeration] = useState<ModerationAction[] | null>(null)
+
+  const openModeration = (requestId: number) =>
+    setModeration([
+      { kind: 'report', label: '회원 신고', targetType: 'diagnosis_customer', targetId: requestId },
+      { kind: 'block', label: '회원 차단', targetType: 'diagnosis_customer', targetId: requestId },
+    ])
+
   return (
     <Modal visible={item !== null} transparent animationType="fade" onRequestClose={onClose}>
       {/* 반투명 오버레이 — Figma: rgba(7,9,28,0.6) */}
@@ -56,14 +67,30 @@ export function DiagnosisRequestModal({ item, onClose }: Props) {
         onPress={onClose}
       >
         <Pressable onPress={() => {}} style={{ width: 340 }}>
-          {item && <DialogCard item={item} onClose={onClose} />}
+          {item && (
+            <DialogCard item={item} onClose={onClose} onPressMore={() => openModeration(item.id)} />
+          )}
         </Pressable>
       </Pressable>
+      <ModerationSheet
+        inline
+        actions={moderation}
+        onClose={() => setModeration(null)}
+        onCompleted={onClose}
+      />
     </Modal>
   )
 }
 
-function DialogCard({ item, onClose }: { item: DiagnosisIncomingItem; onClose: () => void }) {
+function DialogCard({
+  item,
+  onClose,
+  onPressMore,
+}: {
+  item: DiagnosisIncomingItem
+  onClose: () => void
+  onPressMore: () => void
+}) {
   const { customerProfile, createdAt } = item
 
   const chips: string[] = []
@@ -115,6 +142,10 @@ function DialogCard({ item, onClose }: { item: DiagnosisIncomingItem; onClose: (
             }}
           />
         )}
+      </View>
+
+      <View className="absolute left-[10px] top-[13px] z-10">
+        <MoreButton label="회원 신고·차단" onPress={onPressMore} />
       </View>
 
       {/* 닫기 버튼 — Figma: left:286, size:44, top:13 → right = 340-286-44 = 10 */}

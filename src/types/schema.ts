@@ -20,6 +20,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** [관리자] 신고 목록 */
+        get: operations["AdminController_listReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** [관리자] 신고 조치 */
+        post: operations["AdminController_resolveReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** [관리자] 신고 기각 */
+        post: operations["AdminController_rejectReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/{id}/revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** [관리자] 숨김·이용 정지 되돌리기 */
+        post: operations["AdminController_revertReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/delete-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** [관리자] 리뷰 삭제 요청 목록 */
+        get: operations["AdminController_listDeleteRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/delete-requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** [관리자] 리뷰 삭제 요청 승인 — 리뷰 숨김 */
+        post: operations["AdminController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/delete-requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** [관리자] 리뷰 삭제 요청 거절 */
+        post: operations["AdminController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recommendations/masters": {
         parameters: {
             query?: never;
@@ -586,6 +705,58 @@ export interface paths {
         patch: operations["HomeController_switchMode"];
         trace?: never;
     };
+    "/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 콘텐츠·회원 신고 — 신고한 대상은 본인에게 즉시 숨겨짐 */
+        post: operations["ModerationController_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 내 차단 목록 */
+        get: operations["ModerationController_listBlocks"];
+        put?: never;
+        /** 사용자 차단 */
+        post: operations["ModerationController_block"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/blocks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 차단 해제 */
+        delete: operations["ModerationController_unblock"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reviews": {
         parameters: {
             query?: never;
@@ -758,6 +929,23 @@ export interface paths {
         patch: operations["UsersController_updateMe"];
         trace?: never;
     };
+    "/users/me/terms-agreement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 이용약관 동의 */
+        post: operations["UsersController_agreeTerms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -765,6 +953,49 @@ export interface components {
         ResponseDto: {
             /** @description 응답 페이로드 */
             data: Record<string, never>;
+        };
+        AdminReportDto: {
+            id: number;
+            /** @enum {string} */
+            targetType: "review" | "expert_profile" | "user";
+            /** @enum {string} */
+            reason: "abuse" | "obscene" | "false_info" | "spam" | "other";
+            detail?: string;
+            /** @enum {string} */
+            status: "pending" | "resolved" | "rejected";
+            /** @enum {string} */
+            action?: "hide_content" | "clear_nickname" | "suspend_user";
+            /** Format: date-time */
+            createdAt: string;
+            /** @description 신고 대상 회원의 표시 이름 */
+            targetUserName: string;
+            /** @description 신고 대상 내용 */
+            content: string;
+        };
+        MessageResponseDto: {
+            /**
+             * @description 결과 메시지
+             * @example 로그아웃되었습니다.
+             */
+            message: string;
+        };
+        ResolveReportDto: {
+            /**
+             * @description 취할 조치 — clear_nickname은 회원 신고에만, hide_content는 콘텐츠 신고에만
+             * @enum {string}
+             */
+            action: "hide_content" | "clear_nickname" | "suspend_user";
+        };
+        AdminDeleteRequestDto: {
+            id: string;
+            reviewId: number;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected";
+            /** Format: date-time */
+            requestedAt: string;
+            requesterName: string;
+            rating: number;
+            content: string;
         };
         RecommendedExpertDto: {
             /**
@@ -875,6 +1106,11 @@ export interface components {
              * @example false
              */
             hasSubmittedCertification: boolean;
+            /**
+             * @description 이용약관 동의 여부(false면 동의 화면 필요)
+             * @example true
+             */
+            hasAgreedTerms: boolean;
         };
         AuthTokenResponseDto: {
             /** @description 인증된 유저 정보 */
@@ -917,6 +1153,8 @@ export interface components {
              * @enum {string}
              */
             mode?: "expert" | "customer";
+            /** @description 이용약관 동의 여부 */
+            agreedTerms?: boolean;
         };
         LoginDto: {
             /**
@@ -1004,19 +1242,14 @@ export interface components {
              */
             refreshToken: string;
         };
-        MessageResponseDto: {
-            /**
-             * @description 결과 메시지
-             * @example 로그아웃되었습니다.
-             */
-            message: string;
-        };
         WithdrawDto: {
             /**
              * @description 비밀번호 (소셜 로그인 사용자는 불필요)
              * @example P@ssw0rd!
              */
             password?: string;
+            /** @description 애플 로그인 사용자의 authorizationCode — 애플 연결 해제에 사용 */
+            appleAuthorizationCode?: string;
         };
         CertificationResponseDto: {
             /**
@@ -1806,6 +2039,66 @@ export interface components {
              */
             mode: "expert" | "customer";
         };
+        ReportResponseDto: {
+            /**
+             * @description 신고 ID
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description 처리 상태
+             * @enum {string}
+             */
+            status: "pending" | "resolved" | "rejected";
+        };
+        CreateReportDto: {
+            /**
+             * @description 신고 대상 종류 — review_author는 리뷰 ID, diagnosis_customer는 진단요청 ID로 회원을 지정
+             * @enum {string}
+             */
+            targetType: "review" | "review_author" | "expert_profile" | "diagnosis_customer";
+            /**
+             * @description 대상 ID (reviewId / expertProfileId / diagnosisRequestId)
+             * @example 1
+             */
+            targetId: number;
+            /**
+             * @description 신고 사유
+             * @enum {string}
+             */
+            reason: "abuse" | "obscene" | "false_info" | "spam" | "other";
+            /** @description 상세 내용 */
+            detail?: string;
+        };
+        BlockResponseDto: {
+            /**
+             * @description 차단 ID
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description 차단한 사용자의 표시 이름
+             * @example 김운동
+             */
+            name: string;
+            /**
+             * Format: date-time
+             * @description 차단 시각
+             */
+            createdAt: string;
+        };
+        CreateBlockDto: {
+            /**
+             * @description 차단 대상 종류 — review_author는 리뷰 ID, diagnosis_customer는 진단요청 ID로 회원을 지정
+             * @enum {string}
+             */
+            targetType: "review_author" | "expert_profile" | "diagnosis_customer";
+            /**
+             * @description 대상 ID (reviewId / expertProfileId / diagnosisRequestId)
+             * @example 1
+             */
+            targetId: number;
+        };
         ReviewCreatedDto: {
             /**
              * @description 생성된 리뷰 ID
@@ -1906,6 +2199,8 @@ export interface components {
              * @example false
              */
             deleteRequested: boolean;
+            /** @description 조회한 사람이 작성한 리뷰인지 (명인 리뷰 목록에서만 제공) */
+            isMine?: boolean;
             /**
              * @description 리뷰 대상 명인 프로필 ID
              * @example 3
@@ -2035,6 +2330,11 @@ export interface components {
              * @example 2024-01-15T09:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @description 이용약관 동의 여부
+             * @example true
+             */
+            hasAgreedTerms: boolean;
         };
         UpdateUserDto: {
             /**
@@ -2081,6 +2381,185 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AdminController_listReports: {
+        parameters: {
+            query?: {
+                status?: "pending" | "resolved" | "rejected";
+            };
+            header: {
+                "X-Admin-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseDto"] & {
+                        data?: components["schemas"]["AdminReportDto"][];
+                    };
+                };
+            };
+        };
+    };
+    AdminController_resolveReport: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Admin-Key": string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveReportDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseDto"] & {
+                        data?: components["schemas"]["MessageResponseDto"];
+                    };
+                };
+            };
+        };
+    };
+    AdminController_rejectReport: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Admin-Key": string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseDto"] & {
+                        data?: components["schemas"]["MessageResponseDto"];
+                    };
+                };
+            };
+        };
+    };
+    AdminController_revertReport: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Admin-Key": string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseDto"] & {
+                        data?: components["schemas"]["MessageResponseDto"];
+                    };
+                };
+            };
+        };
+    };
+    AdminController_listDeleteRequests: {
+        parameters: {
+            query?: {
+                status?: "pending" | "approved" | "rejected";
+            };
+            header: {
+                "X-Admin-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseDto"] & {
+                        data?: components["schemas"]["AdminDeleteRequestDto"][];
+                    };
+                };
+            };
+        };
+    };
+    AdminController_approve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Admin-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseDto"] & {
+                        data?: components["schemas"]["MessageResponseDto"];
+                    };
+                };
+            };
+        };
+    };
+    AdminController_reject: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Admin-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseDto"] & {
+                        data?: components["schemas"]["MessageResponseDto"];
+                    };
+                };
             };
         };
     };
@@ -2957,6 +3436,100 @@ export interface operations {
             };
         };
     };
+    ModerationController_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReportDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseDto"] & {
+                        data?: components["schemas"]["ReportResponseDto"];
+                    };
+                };
+            };
+        };
+    };
+    ModerationController_listBlocks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseDto"] & {
+                        data?: components["schemas"]["BlockResponseDto"][];
+                    };
+                };
+            };
+        };
+    };
+    ModerationController_block: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBlockDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseDto"] & {
+                        data?: components["schemas"]["BlockResponseDto"];
+                    };
+                };
+            };
+        };
+    };
+    ModerationController_unblock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseDto"] & {
+                        data?: components["schemas"]["MessageResponseDto"];
+                    };
+                };
+            };
+        };
+    };
     ReviewsController_createReview: {
         parameters: {
             query?: never;
@@ -3237,6 +3810,27 @@ export interface operations {
         };
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseDto"] & {
+                        data?: components["schemas"]["UserResponseDto"];
+                    };
+                };
+            };
+        };
+    };
+    UsersController_agreeTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

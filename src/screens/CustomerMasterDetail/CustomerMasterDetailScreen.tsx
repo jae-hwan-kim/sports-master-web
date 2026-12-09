@@ -8,9 +8,12 @@ import { ArrowBackIcon, StarFillIcon, StarNoneIcon } from '@/assets/icons'
 import { Text } from '@/components/AppText'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ExpertProfileDetailBody } from '@/components/expert/ExpertProfileDetailBody'
+import { type ModerationAction, ModerationSheet } from '@/components/moderation/ModerationSheet'
+import { MoreButton } from '@/components/moderation/MoreButton'
 import { useCreateDiagnosisRequest } from '@/hooks/useCreateDiagnosisRequest'
 import { useExpertProfile } from '@/hooks/useExpertProfile'
 import { useFavoriteExpert } from '@/hooks/useFavoriteExpert'
+import { useMe } from '@/hooks/useMe'
 import { useScreenInsets } from '@/hooks/useScreenInsets'
 import { RootStackParamList } from '@/navigation/RootNavigator'
 
@@ -34,6 +37,8 @@ export function CustomerMasterDetailScreen() {
   const { mutate: createDiagnosis, isPending: isDiagnosing } = useCreateDiagnosisRequest()
 
   const [showDiagnosisDialog, setShowDiagnosisDialog] = useState(false)
+  const [moderation, setModeration] = useState<ModerationAction[] | null>(null)
+  const myUserId = useMe().data?.id
   const [resultMessage, setResultMessage] = useState<{ title: string; isError: boolean } | null>(
     null
   )
@@ -86,6 +91,27 @@ export function CustomerMasterDetailScreen() {
         >
           <ArrowBackIcon />
         </Pressable>
+        {profile && profile.userId !== myUserId && (
+          <MoreButton
+            label="신고·차단"
+            onPress={() =>
+              setModeration([
+                {
+                  kind: 'report',
+                  label: '명인 신고',
+                  targetType: 'expert_profile',
+                  targetId: expertProfileId,
+                },
+                {
+                  kind: 'block',
+                  label: '명인 차단',
+                  targetType: 'expert_profile',
+                  targetId: expertProfileId,
+                },
+              ])
+            }
+          />
+        )}
       </View>
 
       <ScrollView
@@ -190,6 +216,13 @@ export function CustomerMasterDetailScreen() {
         description={resultMessage?.title ?? ''}
         isError={resultMessage?.isError}
         onConfirm={() => setResultMessage(null)}
+      />
+
+      <ModerationSheet
+        inline
+        actions={moderation}
+        onClose={() => setModeration(null)}
+        onCompleted={() => navigation.goBack()}
       />
     </View>
   )

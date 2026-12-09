@@ -1,6 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 
 import { ModeHomeNavigator } from '@/navigation/ModeHomeNavigator'
+import { BlockedUsersScreen } from '@/screens/BlockedUsers/BlockedUsersScreen'
 import { CustomerMasterDetailScreen } from '@/screens/CustomerMasterDetail/CustomerMasterDetailScreen'
 import { CustomerSettingsScreen } from '@/screens/CustomerSettings/CustomerSettingsScreen'
 import { CustomerSettingsMenuScreen } from '@/screens/CustomerSettingsMenu/CustomerSettingsMenuScreen'
@@ -51,6 +52,7 @@ export type RootStackParamList = {
   SurveyKeywordSelect: undefined
   RecommendedMasters: undefined
   FavoriteExperts: undefined
+  BlockedUsers: undefined
   MasterReview: { expertProfileId: number }
   MyReviews: undefined
   MyReviewEdit: {
@@ -101,6 +103,7 @@ export function RootNavigator() {
       <Stack.Screen name="SurveyKeywordSelect" component={SurveyKeywordSelectScreen} />
       <Stack.Screen name="RecommendedMasters" component={RecommendedMastersScreen} />
       <Stack.Screen name="FavoriteExperts" component={FavoriteExpertsScreen} />
+      <Stack.Screen name="BlockedUsers" component={BlockedUsersScreen} />
       <Stack.Screen name="MasterReview" component={MasterReviewScreen} />
       <Stack.Screen name="MyReviews" component={MyReviewsScreen} />
       <Stack.Screen name="MyReviewEdit" component={MyReviewEditScreen} />
